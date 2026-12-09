@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phonon · Log in</title><link rel="stylesheet" href="/static/style.css"><link rel="manifest" href="/manifest.webmanifest"></head>
+<body><main class="narrow">
+<h1>Phonon</h1>
+<form method="post" action="/login" class="card">
+  <label>Password <input type="password" name="password" autofocus required autocomplete="current-password"></label>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <button>Log in</button>
+</form>
+</main></body></html>
