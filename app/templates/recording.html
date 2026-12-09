@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ r.title or 'Recording' }} · Phonon{% endblock %}
+{% block head %}{% if r.status in ('queued','transcribing','summarizing') %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block body %}
+<section class="card">
+  <form method="post" action="/r/{{ r.id }}/rename" class="rename">
+    <input name="title" value="{{ r.title }}" placeholder="Title"><button>Save</button></form>
+  <p><small>{{ r.recorded_at.replace('T',' ')[:16] }} · {{ r.source }}{% if r.duration_sec %} · {{ (r.duration_sec/60)|round(1) }} min{% endif %}{% if r.language %} · {{ r.language }}{% endif %}</small></p>
+  <audio controls preload="none" src="/r/{{ r.id }}/audio"></audio>
+  <p class="consent">Consent: <b>{{ r.consent_people }}</b> agreed at {{ r.consent_at.replace('T',' ')[:16] }}{% if r.consent_note %} · {{ r.consent_note }}{% endif %}</p>
+  {% if r.status in ('queued','transcribing','summarizing') %}<p class="status {{ r.status }}">Working: {{ r.status }}… (this page refreshes)</p>{% endif %}
+  {% if r.status == 'error' %}<p class="err">Failed: {{ r.error }}</p>
+    <form method="post" action="/r/{{ r.id }}/retry"><button>Try again</button></form>{% endif %}
+</section>
+
+{% if r.summary %}
+<section class="card">
+  <h2>Summary</h2>
+  <p>{{ r.summary }}</p>
+  {% if r.people %}<p><small>People: {{ r.people }}</small></p>{% endif %}
+  {% with back='/r/' ~ r.id, show_source=False %}{% include "_items.html" %}{% endwith %}
+</section>
+{% endif %}
+
+{% if segments %}
+<section class="card">
+  <h2>Transcript</h2>
+  <div class="transcript">
+  {% for s in segments %}<p><small>{{ s.start }}</small> <b>{{ s.speaker }}</b> {{ s.text }}</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<form method="post" action="/r/{{ r.id }}/delete" onsubmit="return confirm('Delete this recording for good?')">
+  <button class="danger">Delete recording</button></form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% for kind, rows in grouped.items() %}
+<h3>{{ KINDS.get(kind, kind) }}</h3>
+<ul class="items">
+{% for it in rows %}
+  <li class="{{ 'done' if it.done }}">
+    <form method="post" action="/items/{{ it.id }}/toggle"><input type="hidden" name="back" value="{{ back }}">
+      <button class="tick" title="Mark done / not done">{{ '✓' if it.done else '○' }}</button></form>
+    <span>{{ it.text }}{% if it.who %} <small>· {{ it.who }}</small>{% endif %}
+    {% if show_source %}<small> · <a href="/r/{{ it.recording_id }}">{{ it.title or 'recording' }}</a></small>{% endif %}</span>
+  </li>
+{% endfor %}
+</ul>
+{% endfor %}

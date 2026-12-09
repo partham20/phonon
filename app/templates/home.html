@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card" id="new">
+  <h2>New recording</h2>
+  <p class="hint">Ask first. Record only if everyone agrees.</p>
+  <form id="rec-form" method="post" action="/recordings" enctype="multipart/form-data">
+    <label>Who is in this talk and agreed to be recorded?
+      <input name="consent_people" id="consent_people" placeholder="e.g. Amma, Ravi" required></label>
+    <label class="check"><input type="checkbox" name="consent_ok" value="yes" id="consent_ok" required>
+      Everyone here said yes to recording</label>
+    <label>Note (optional) <input name="consent_note" placeholder="e.g. agreed on the call at the start"></label>
+    <label>Title (optional) <input name="title"></label>
+    <input type="hidden" name="consent_at" id="consent_at">
+    <input type="hidden" name="recorded_at" id="recorded_at">
+    <input type="hidden" name="source" id="source" value="import">
+
+    <div class="recorder">
+      <button type="button" id="rec-btn" disabled>● Start recording</button>
+      <span id="rec-time"></span>
+      <p id="rec-msg" class="hint"></p>
+    </div>
+
+    <details>
+      <summary>Or import a file (phone call recording, voice note)</summary>
+      <label>Audio file <input type="file" name="audio" id="file" accept="audio/*,.m4a,.amr,.3gp,.opus,.aac"></label>
+      <label>When did this talk happen? <input type="datetime-local" id="when"></label>
+      <button type="submit" id="import-btn">Upload</button>
+    </details>
+  </form>
+</section>
+
+{% if items %}
+<section class="card">
+  <h2>Open</h2>
+  {% with grouped=items, back='/', show_source=True %}{% include "_items.html" %}{% endwith %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Recent</h2>
+  {% include "_list.html" %}
+</section>
+<script src="/static/app.js"></script>
+{% endblock %}

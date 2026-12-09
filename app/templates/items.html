@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card">
+  <h2>To-dos, shopping, promises, decisions</h2>
+  <p><small>{% if show == 'all' %}<a href="/items">Show open only</a>{% else %}<a href="/items?show=all">Show done too</a>{% endif %}</small></p>
+  {% with back='/items' ~ ('?show=all' if show == 'all' else ''), show_source=True %}{% include "_items.html" %}{% endwith %}
+  {% if not grouped %}<p><small>Nothing open.</small></p>{% endif %}
+</section>
+{% endblock %}

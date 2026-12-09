@@ -1,0 +1,7 @@
+<ul class="recs">
+{% for r in recs %}
+  <li><a href="/r/{{ r.id }}"><b>{{ r.title or 'Untitled' }}</b></a>
+    <small>{{ r.recorded_at.replace('T',' ')[:16] }} · {{ r.consent_people }}
+    {% if r.status != 'done' %} · <span class="status {{ r.status }}">{{ r.status }}</span>{% endif %}</small>
+{% else %}<li><small>Nothing yet.</small></li>{% endfor %}
+</ul>
