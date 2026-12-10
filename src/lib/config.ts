@@ -16,10 +16,10 @@ export const config = {
     return req("PHONON_PASSWORD_HASH");
   },
   get dataDir() {
-    return path.resolve(process.env.PHONON_DATA_DIR || "./data");
+    return path.resolve(/*turbopackIgnore: true*/ process.env.PHONON_DATA_DIR || "./data");
   },
   get stt() {
-    return (process.env.PHONON_STT || "sarvam") as "sarvam" | "mock";
+    return (process.env.PHONON_STT || "gemini") as "gemini" | "sarvam" | "mock";
   },
   get llm() {
     return (process.env.PHONON_LLM || "claude") as "claude" | "mock";
@@ -29,6 +29,14 @@ export const config = {
   },
   get tz() {
     return process.env.PHONON_TZ || "Asia/Kolkata";
+  },
+  gemini: {
+    get apiKey() {
+      return req("GEMINI_API_KEY");
+    },
+    get model() {
+      return process.env.PHONON_GEMINI_MODEL || "gemini-3.8-flash";
+    },
   },
   sarvam: {
     get apiKey() {

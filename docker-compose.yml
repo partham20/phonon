@@ -1,0 +1,15 @@
+services:
+  phonon:
+    build: .
+    container_name: phonon
+    restart: unless-stopped
+    env_file: .env
+    # Run as your own user so ./data stays yours (most Linux desktops: 1000)
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      PHONON_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    # Only reachable from this PC. Cloudflare Tunnel forwards phonon.quark.stream here.
+    ports:
+      - "127.0.0.1:3000:3000"

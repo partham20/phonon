@@ -29,16 +29,16 @@ export function decryptBlob(key: Buffer, blob: Buffer, aad = ""): Buffer {
   return Buffer.concat([d.update(blob.subarray(16, blob.length - 16)), d.final()]);
 }
 
-// Password hashing: "scrypt$N$saltB64$hashB64"
+// Password hashing: "scrypt:N:saltB64:hashB64" (no "$", so Docker env files leave it alone)
 export function hashPassword(pw: string): string {
   const salt = crypto.randomBytes(16);
   const N = 1 << 15;
   const h = crypto.scryptSync(pw, salt, 32, { N, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-  return `scrypt$${N}$${salt.toString("base64")}$${h.toString("base64")}`;
+  return `scrypt:${N}:${salt.toString("base64")}:${h.toString("base64")}`;
 }
 
 export function verifyPassword(pw: string, stored: string): boolean {
-  const [alg, n, salt, hash] = stored.split("$");
+  const [alg, n, salt, hash] = stored.trim().split(/[:$]/);
   if (alg !== "scrypt" || !n || !salt || !hash) return false;
   const expected = Buffer.from(hash, "base64");
   const got = crypto.scryptSync(pw, Buffer.from(salt, "base64"), expected.length, {

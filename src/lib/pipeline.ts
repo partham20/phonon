@@ -1,6 +1,7 @@
 import { config } from "./config";
 import { db } from "./db";
 import { loadAudio } from "./storage";
+import { ensureSupported } from "./audio";
 import { sttProvider } from "./stt";
 import { analyzer, formatTranscript } from "./analyze";
 import {
@@ -39,9 +40,12 @@ export async function processRecording(id: number): Promise<void> {
   try {
     if (r.status === "queued" || r.status === "transcribing" || r.status === "error") {
       setStatus(id, "transcribing");
-      const audio = loadAudio(r.audio_file);
-      const t = await sttProvider().transcribe(audio, `rec-${id}.${extFor(r.mime)}`, (job) =>
-        db().prepare("UPDATE recordings SET stt_job = ? WHERE id = ?").run(job, id),
+      const { audio, mime } = await ensureSupported(loadAudio(r.audio_file), r.mime);
+      const t = await sttProvider().transcribe(
+        audio,
+        `rec-${id}.${extFor(mime)}`,
+        (job) => db().prepare("UPDATE recordings SET stt_job = ? WHERE id = ?").run(job, id),
+        mime,
       );
       saveTranscript(id, t);
     }
