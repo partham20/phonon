@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/login/page.tsx"],"sourcesContent":["export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string }> }) {\n  const { e } = await searchParams;\n  return (\n    <main>\n      <h1>Phonon</h1>\n      <form className=\"card\" action=\"/api/login\" method=\"post\">\n        <div className=\"row\">\n          <input type=\"password\" name=\"password\" placeholder=\"Password\" autoFocus required autoComplete=\"current-password\" />\n          <button type=\"submit\">Sign in</button>\n        </div>\n        {e && <p className=\"err\">Wrong password, or too many tries. Wait a minute.</p>}\n      </form>\n    </main>\n  );\n}\n"],"names":["Login","searchParams","e","className","action","method","type","name","placeholder","autoFocus","required","autoComplete"],"mappings":"iCAAe,eAAeA,AAAM,cAAEC,CAAY,CAA6C,EAC7F,GAAM,GAAEC,CAAC,CAAE,CAAG,MAAMD,EACpB,MACE,CAAA,EAAA,EAAA,IAAA,EAAC,OAAA,WACC,CAAA,EAAA,EAAA,GAAA,EAAC,KAAA,UAAG,WACJ,CAAA,EAAA,EAAA,IAAA,EAAC,OAAA,CAAKE,UAAU,OAAOC,OAAO,aAAaC,OAAO,iBAChD,CAAA,EAAA,EAAA,IAAA,EAAC,MAAA,CAAIF,UAAU,gBACb,CAAA,EAAA,EAAA,GAAA,EAAC,QAAA,CAAMG,KAAK,WAAWC,KAAK,WAAWC,YAAY,WAAWC,SAAS,CAAA,CAAA,EAACC,QAAQ,CAAA,CAAA,EAACC,aAAa,qBAC9F,CAAA,EAAA,EAAA,GAAA,EAAC,SAAA,CAAOL,KAAK,kBAAS,eAEvBJ,GAAK,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEC,UAAU,eAAM,2DAIjC"}},
+    {"offset": {"line": 0, "column": 614}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 621}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 765}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 771}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 799}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

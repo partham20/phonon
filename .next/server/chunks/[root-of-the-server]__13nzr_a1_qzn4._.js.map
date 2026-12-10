@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../src/lib/storage.ts"],"sourcesContent":["import fs from \"node:fs\";\nimport path from \"node:path\";\nimport crypto from \"node:crypto\";\nimport { config } from \"./config\";\nimport { decryptBlob, deriveKey, encryptBlob } from \"./crypto\";\n\nconst audioKey = () => deriveKey(config.masterKey, \"audio\");\n\nexport function saveAudio(plain: Buffer): string {\n  const rel = path.join(\"audio\", `${crypto.randomUUID()}.bin`);\n  const abs = path.join(config.dataDir, rel);\n  fs.mkdirSync(path.dirname(abs), { recursive: true });\n  fs.writeFileSync(abs, encryptBlob(audioKey(), plain, rel), { mode: 0o600 });\n  return rel;\n}\n\nexport function loadAudio(rel: string): Buffer {\n  const abs = path.join(config.dataDir, rel);\n  if (!abs.startsWith(config.dataDir + path.sep)) throw new Error(\"Bad path\");\n  return decryptBlob(audioKey(), fs.readFileSync(abs), rel);\n}\n\nexport function deleteAudio(rel: string) {\n  fs.rmSync(path.join(config.dataDir, rel), { force: true });\n}\n"],"names":["audioKey","masterKey","saveAudio","plain","rel","join","randomUUID","abs","dataDir","mkdirSync","dirname","recursive","writeFileSync","mode","loadAudio","startsWith","sep","Error","readFileSync","deleteAudio","rmSync","force"],"mappings":"AAAA,IAAA,EAAA,EAAA,CAAA,CAAA,MACA,EAAA,EAAA,CAAA,CAAA,OACA,EAAA,EAAA,CAAA,CAAA,OACA,EAAA,EAAA,CAAA,CAAA,OACA,EAAA,EAAA,CAAA,CAAA,OAEA,IAAMA,EAAW,IAAM,CAAA,EAAA,EAAA,CAAS,EAAC,EAAA,CAAM,CAACC,SAAS,CAAE,oBAU5C,SAAmBG,AAAVU,CAAqB,EACnC,IAAMP,EAAM,EAAA,OAAI,CAACF,IAAI,CAAC,EAAA,CAAM,CAACG,OAAO,CAAEJ,GACtC,GAAI,CAACG,EAAIQ,UAAU,CAAC,EAAA,CAAM,CAACP,OAAO,CAAG,EAAA,OAAI,CAACQ,GAAG,EAAG,MAAM,AAAIC,MAAM,YAChE,MAAO,CAAA,EAAA,EAAA,CAAW,EAACjB,IAAY,EAAA,OAAE,CAACkB,YAAY,CAACX,GAAMH,EACvD,QAZO,SAASF,AAAUC,CAAa,EACrC,IAAMC,EAAM,EAAA,OAAI,CAACC,IAAI,CAAC,QAAS,CAAA,EAAG,EAAA,OAAM,CAACC,UAAU,GAAG,IAAI,CAAC,EACrDC,EAAM,EAAA,OAAI,CAACF,IAAI,CAAC,EAAA,CAAM,CAACG,OAAO,CAAEJ,GAGtC,OAFA,EAAA,OAAE,CAACK,SAAS,CAAC,EAAA,OAAI,CAACC,OAAO,CAACH,GAAM,CAAEI,WAAW,CAAK,GAClD,EAAA,OAAE,CAACC,aAAa,CAACL,EAAK,CAAA,EAAA,EAAA,CAAW,EAACP,IAAYG,EAAOC,GAAM,CAAES,KAAM,GAAM,GAClET,CACT"}},
+    {"offset": {"line": 0, "column": 559}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 566}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 706}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 713}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 762}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 769}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 913}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 920}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 986}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 992}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1050}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1057}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1119}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1126}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1244}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1251}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1455}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1462}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1619}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1626}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1859}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

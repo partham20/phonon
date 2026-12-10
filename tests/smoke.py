@@ -38,4 +38,14 @@ with TestClient(main.app) as c:
     assert "Milk" in c.get("/items").text
     home = c.get("/")
     assert home.status_code == 200 and "Milk" in home.text and "Evening errands" in home.text
+    # Rename a speaker: transcript, search and summary follow.
+    assert "Who is who?" in c.get(f"/r/{rid}").text
+    c.post(f"/r/{rid}/speakers", data={"speaker:Amma": "Mother"})
+    for _ in range(50):
+        page = c.get(f"/r/{rid}").text
+        if "Working:" not in page:
+            break
+        time.sleep(0.2)
+    assert "<b>Mother</b> சரி" in page and "<b>Amma</b> சரி" not in page, page
+    assert "Evening errands" in c.get("/search", params={"person": "Mother"}).text
 print("smoke test OK")

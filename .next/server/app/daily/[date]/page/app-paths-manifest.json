@@ -1,0 +1,3 @@
+{
+  "/daily/[date]/page": "app/daily/[date]/page.js"
+}

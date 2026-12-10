@@ -1,5 +1,6 @@
 """Phonon web app: record or import a talk, keep consent, read transcript, summary and to-dos, search."""
 import hmac
+import json
 import time
 import uuid
 from datetime import datetime, timezone
@@ -126,8 +127,10 @@ def recording(request: Request, rec_id: int):
     grouped = {}
     for it in items:
         grouped.setdefault(it["kind"], []).append(it)
+    segs = db.segments(r)
+    speakers = list(dict.fromkeys(s.get("speaker", "") for s in segs))
     return tpl.TemplateResponse(request, "recording.html",
-                                {"r": r, "segments": db.segments(r), "grouped": grouped})
+                                {"r": r, "segments": segs, "grouped": grouped, "speakers": speakers})
 
 
 @app.get("/r/{rec_id}/audio")
@@ -145,6 +148,33 @@ def retry(rec_id: int):
     with db.connect() as con:
         con.execute("UPDATE recordings SET status='queued', error='' WHERE id=?", (rec_id,))
     worker.enqueue(rec_id)
+    return RedirectResponse(f"/r/{rec_id}", status_code=303)
+
+
+@app.post("/r/{rec_id}/speakers")
+async def rename_speakers(request: Request, rec_id: int):
+    """Rename speaker labels (e.g. "Speaker 1" -> "Amma") everywhere in the transcript,
+    then re-run the summary so to-dos and promises use the right names."""
+    form = await request.form()
+    renames = {}
+    for key, value in form.items():
+        if key.startswith("speaker:"):
+            old, new = key[len("speaker:"):], str(value).strip()[:100]
+            if new and new != old:
+                renames[old] = new
+    with db.connect() as con:
+        r = con.execute("SELECT * FROM recordings WHERE id=?", (rec_id,)).fetchone()
+        if not r:
+            raise HTTPException(404)
+        if renames and r["status"] in ("done", "error"):
+            segs = db.segments(r)
+            for s in segs:
+                s["speaker"] = renames.get(s["speaker"], s["speaker"])
+            text = "\n".join(f"[{s['start']}] {s['speaker']}: {s['text']}" for s in segs)
+            con.execute("UPDATE recordings SET transcript_json=?, transcript_text=?, status='queued' WHERE id=?",
+                        (json.dumps(segs, ensure_ascii=False), text, rec_id))
+            db.reindex(con, rec_id)
+            worker.enqueue(rec_id, "summary")
     return RedirectResponse(f"/r/{rec_id}", status_code=303)
 
 

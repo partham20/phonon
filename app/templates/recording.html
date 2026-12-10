@@ -22,6 +22,17 @@
 </section>
 {% endif %}
 
+{% if speakers and r.status in ('done', 'error') %}
+<section class="card">
+  <h2>Who is who?</h2>
+  <p><small>Fix speaker names. The summary and to-dos are redone with the new names.</small></p>
+  <form method="post" action="/r/{{ r.id }}/speakers">
+    {% for sp in speakers %}<p><label>{{ sp }} → <input name="speaker:{{ sp }}" value="{{ sp }}"></label></p>{% endfor %}
+    <button>Save names</button>
+  </form>
+</section>
+{% endif %}
+
 {% if segments %}
 <section class="card">
   <h2>Transcript</h2>

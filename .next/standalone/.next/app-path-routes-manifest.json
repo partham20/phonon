@@ -1,0 +1,18 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/daily/[date]/route": "/api/daily/[date]",
+  "/api/items/[id]/route": "/api/items/[id]",
+  "/api/login/route": "/api/login",
+  "/api/logout/route": "/api/logout",
+  "/api/recordings/[id]/audio/route": "/api/recordings/[id]/audio",
+  "/api/recordings/[id]/retry/route": "/api/recordings/[id]/retry",
+  "/api/recordings/[id]/speakers/route": "/api/recordings/[id]/speakers",
+  "/api/recordings/route": "/api/recordings",
+  "/daily/[date]/page": "/daily/[date]",
+  "/login/page": "/login",
+  "/page": "/",
+  "/r/[id]/page": "/r/[id]",
+  "/record/page": "/record",
+  "/search/page": "/search"
+}

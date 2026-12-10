@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 38}, "map": {"version":3,"sources":["../../../../src/app/fmt.ts"],"sourcesContent":["export function clock(s: number | null | undefined): string {\n  if (s == null) return \"\";\n  const m = Math.floor(s / 60);\n  const sec = Math.floor(s % 60);\n  return `${m}:${String(sec).padStart(2, \"0\")}`;\n}\nexport function timeOf(ms: number, tz: string): string {\n  return new Date(ms).toLocaleTimeString(\"en-IN\", { timeZone: tz, hour: \"2-digit\", minute: \"2-digit\" });\n}\nexport const KIND_LABEL: Record<string, string> = {\n  todo: \"To-do\",\n  shopping: \"Shopping\",\n  promise: \"Promise\",\n  decision: \"Decision\",\n};\n"],"names":["clock","s","m","Math","floor","sec","String","padStart","timeOf","ms","tz","Date","toLocaleTimeString","timeZone","hour","minute","KIND_LABEL","todo","shopping","promise","decision"],"mappings":"WAMO,SAASQ,AAAOC,CAAU,CAAEC,CAAU,EAC3C,OAAO,IAAIC,KAAKF,GAAIG,kBAAkB,CAAC,QAAS,CAAEC,SAAUH,EAAII,KAAM,UAAWC,OAAQ,SAAU,EACrG,QACkD,CAChDE,KAAM,QACNC,SAAU,WACVC,QAAS,UACTC,SAAU,UACZ,QAdO,SAAenB,AAAND,CAAkC,EAChD,GAAS,MAALC,EAAW,MAAO,GACtB,IAAMC,EAAIC,KAAKC,KAAK,CAACH,EAAI,IACnBI,EAAMF,KAAKC,KAAK,CAACH,EAAI,IAC3B,MAAO,CAAA,EAAGC,EAAE,CAAC,EAAEI,OAAOD,GAAKE,QAAQ,CAAC,EAAG,KAAA,CAAM,AAC/C"}},
+    {"offset": {"line": 0, "column": 360}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 367}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 507}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 514}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 658}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 665}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 731}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 737}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 795}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 802}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 864}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

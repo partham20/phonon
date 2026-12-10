@@ -1,0 +1,3 @@
+{
+  "/api/recordings/[id]/retry/route": "app/api/recordings/[id]/retry/route.js"
+}

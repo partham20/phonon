@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../src/instrumentation.ts"],"sourcesContent":["export async function register() {\n  if (process.env.NEXT_RUNTIME === \"nodejs\" && process.env.PHONON_MASTER_KEY) {\n    const { startWorker } = await import(\"./lib/pipeline\");\n    startWorker();\n  }\n}\n"],"names":["register","process","env","PHONON_MASTER_KEY","startWorker"],"mappings":"kBAAO,eAAeA,EACpB,GAA6CC,CAAzC,OAAiDC,GAAG,CAACC,iBAAiB,CAAE,CAC1E,GAAM,aAAEC,CADuB,AACZ,CAAE,CAAG,MAAA,EAAA,CAAA,CAAA,OACxBA,GACF,CACF"}},
+    {"offset": {"line": 0, "column": 152}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 159}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 379}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

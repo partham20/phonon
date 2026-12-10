@@ -1,0 +1,18 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/daily/[date]/route": "app/api/daily/[date]/route.js",
+  "/api/items/[id]/route": "app/api/items/[id]/route.js",
+  "/api/login/route": "app/api/login/route.js",
+  "/api/logout/route": "app/api/logout/route.js",
+  "/api/recordings/[id]/audio/route": "app/api/recordings/[id]/audio/route.js",
+  "/api/recordings/[id]/retry/route": "app/api/recordings/[id]/retry/route.js",
+  "/api/recordings/[id]/speakers/route": "app/api/recordings/[id]/speakers/route.js",
+  "/api/recordings/route": "app/api/recordings/route.js",
+  "/daily/[date]/page": "app/daily/[date]/page.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/r/[id]/page": "app/r/[id]/page.js",
+  "/record/page": "app/record/page.js",
+  "/search/page": "app/search/page.js"
+}
