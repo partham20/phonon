@@ -79,7 +79,7 @@ Back up two things: the `data/` folder and your `PHONON_SECRET`. Without the sec
 | `PHONON_SECRET` | Encrypts everything. Required, 32+ characters. |
 | `PHONON_PASSWORD` | Login password. |
 | `PHONON_OWNER_NAME` | Your name as speaker in transcripts. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Transcription. Default model `gemini-flash-latest`. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Transcription. Default model `gemini-3.8-flash` (the `-latest` aliases only exist on the v1beta API, which this app does not use). |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Summary. Default model `claude-opus-5-5`. |
 | `PHONON_MAX_UPLOAD_MB` | Biggest file you can upload (default 300). |
 
