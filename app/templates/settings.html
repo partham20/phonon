@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Settings · Phonon{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>Settings</h1>{% if saved %}<span class="pill done">Saved</span>{% endif %}</div>
+<form method="post" action="/settings">
+<section class="card">
+  <h2>You</h2>
+  <label class="lbl">Your name in transcripts<input name="owner_name" value="{{ S.owner_name }}"></label>
+</section>
+
+<section class="card">
+  <h2>Engines</h2>
+  <p class="hint">Speech to text uses Gemini. Engines need their key in the .env file on the server. Keys are never shown or kept here.</p>
+  <label class="lbl">Summary and to-dos
+    <select name="summary_engine">{% for v, l in engines.summary_engine %}<option value="{{ v }}" {{ 'selected' if S.summary_engine == v }}>{{ l }}</option>{% endfor %}</select></label>
+  <ul class="status-list">
+    <li><span>Gemini</span><span class="pill {{ 'done' if status.gemini == 'key set' else 'error' }}">{{ status.gemini }}</span></li>
+    <li><span>Claude</span><span class="pill {{ 'done' if status.claude == 'key set' else 'error' }}">{{ status.claude }}</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Features</h2>
+  {% for key, label, desc in features %}
+  <label class="switch row-switch"><input type="checkbox" name="{{ key }}" value="1" {{ 'checked' if S[key] == '1' }}>
+    <span class="track"></span><span><b>{{ label }}</b><small>{{ desc }}</small></span></label>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Privacy</h2>
+  <label class="lbl">Delete audio after this many days (0 keeps it). The text stays.
+    <input type="number" name="audio_keep_days" min="0" max="3650" value="{{ S.audio_keep_days }}"></label>
+</section>
+<button class="primary wide">Save settings</button>
+</form>
+<form method="post" action="/logout" class="logout"><button class="ghost wide">Log out</button></form>
+{% endblock %}

@@ -1,36 +1,75 @@
 {% extends "base.html" %}
 {% block title %}{{ r.title or 'Recording' }} · Phonon{% endblock %}
-{% block head %}{% if r.status in ('queued','transcribing','summarizing') %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block body %}
+{% set working = r.status in ('queued','transcribing','summarizing') %}
 <section class="card">
   <form method="post" action="/r/{{ r.id }}/rename" class="rename">
-    <input name="title" value="{{ r.title }}" placeholder="Title"><button>Save</button></form>
-  <p><small>{{ r.recorded_at.replace('T',' ')[:16] }} · {{ r.source }}{% if r.duration_sec %} · {{ (r.duration_sec/60)|round(1) }} min{% endif %}{% if r.language %} · {{ r.language }}{% endif %}</small></p>
-  <audio controls preload="none" src="/r/{{ r.id }}/audio"></audio>
-  <p class="consent">Consent: <b>{{ r.consent_people }}</b> agreed at {{ r.consent_at.replace('T',' ')[:16] }}{% if r.consent_note %} · {{ r.consent_note }}{% endif %}</p>
-  {% if r.status in ('queued','transcribing','summarizing') %}<p class="status {{ r.status }}">Working: {{ r.status }}… (this page refreshes)</p>{% endif %}
-  {% if r.status == 'error' %}<p class="err">Failed: {{ r.error }}</p>
-    <form method="post" action="/r/{{ r.id }}/retry"><button>Try again</button></form>{% endif %}
+    <input name="title" value="{{ r.title }}" placeholder="Add a title" aria-label="Title"><button class="ghost">Save</button></form>
+  <div class="meta">
+    <span class="chip static">{{ r.recorded_at.replace('T',' ')[:16] }}</span>
+    {% if r.duration_sec %}<span class="chip static">{{ (r.duration_sec/60)|round(1) }} min</span>{% endif %}
+    {% if r.language %}<span class="chip static">{{ r.language }}</span>{% endif %}
+    <span class="chip static">{{ 'Recorded here' if r.source == 'mic' else 'Imported' }}</span>
+    {% if engines.transcript %}<span class="chip static" title="Engines used">{{ engines.transcript }}{% if engines.summary %} + {{ engines.summary }}{% endif %}</span>{% endif %}
+  </div>
+  {% if r.audio_deleted %}<p class="hint">Audio removed. Text kept.</p>
+  {% else %}<audio id="player" controls preload="metadata" src="/r/{{ r.id }}/audio"></audio>{% endif %}
+  <p class="consentline">✔ <b>{{ r.consent_people }}</b> agreed · {{ r.consent_at.replace('T',' ')[:16] }}{% if r.consent_note %} · {{ r.consent_note }}{% endif %}</p>
+  {% if working %}<p class="status" id="working" data-id="{{ r.id }}"><span class="spinner"></span> {{ r.status|capitalize }}…</p>{% endif %}
+  {% if r.status == 'error' %}<p class="err">{{ r.error }}</p>
+    <form method="post" action="/r/{{ r.id }}/retry"><button class="primary">Try again</button></form>{% endif %}
 </section>
 
 {% if r.summary %}
 <section class="card">
-  <h2>Summary</h2>
-  <p>{{ r.summary }}</p>
-  {% if r.people %}<p><small>People: {{ r.people }}</small></p>{% endif %}
-  {% with back='/r/' ~ r.id, show_source=False %}{% include "_items.html" %}{% endwith %}
+  <div class="cardhead"><h2>Summary</h2></div>
+  <div id="summary" class="prose">{{ r.summary }}</div>
+  {% if r.people %}<p class="hint">People: {{ r.people }}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if r.status == 'done' %}
+<section class="card" id="items">
+  <h2>Items</h2>
+  {% with back='/r/' ~ r.id ~ '#items', can_delete=True %}{% include "_items.html" %}{% endwith %}
+  <form method="post" action="/r/{{ r.id }}/items" class="additem">
+    <select name="kind" aria-label="Kind">{% for k, label in KINDS.items() %}<option value="{{ k }}">{{ ICONS[k] }} {{ label }}</option>{% endfor %}</select>
+    <input name="text" placeholder="Add an item" required><button>Add</button>
+  </form>
 </section>
 {% endif %}
 
 {% if segments %}
-<section class="card">
-  <h2>Transcript</h2>
+<section class="card" id="transcript">
+  <div class="cardhead"><h2>Transcript</h2><input type="search" id="tfilter" placeholder="Find" aria-label="Find in transcript"></div>
   <div class="transcript">
-  {% for s in segments %}<p><small>{{ s.start }}</small> <b>{{ s.speaker }}</b> {{ s.text }}</p>{% endfor %}
+  {% for s in segments %}
+    <div class="seg {{ 'me' if s.speaker == S.owner_name }}" style="--h: {{ (speakers.index(s.speaker) * 97 + 200) % 360 if s.speaker in speakers else 220 }}">
+      <button type="button" class="ts" data-t="{{ s.start }}">{{ s.start }}</button>
+      {% if s.speaker %}<span class="spk">{{ s.speaker }}</span>{% endif %}
+      <p>{{ s.text }}</p>
+    </div>
+  {% endfor %}
   </div>
+  {% if speakers %}
+  <details class="more"><summary>Fix a speaker name</summary>
+    <form method="post" action="/r/{{ r.id }}/speaker" class="row">
+      <select name="old" aria-label="Speaker">{% for sp in speakers %}<option>{{ sp }}</option>{% endfor %}</select>
+      <input name="new" placeholder="Right name" required><button>Rename</button></form>
+  </details>
+  {% endif %}
 </section>
 {% endif %}
 
-<form method="post" action="/r/{{ r.id }}/delete" onsubmit="return confirm('Delete this recording for good?')">
-  <button class="danger">Delete recording</button></form>
+<section class="card actions">
+  {% if r.status in ('done', 'error') and r.transcript_text and S.summary_engine != 'off' %}
+  <form method="post" action="/r/{{ r.id }}/retry"><input type="hidden" name="mode" value="summary"><button class="ghost">Redo summary</button></form>{% endif %}
+  {% if r.status in ('done', 'error') and not r.audio_deleted %}
+  <form method="post" action="/r/{{ r.id }}/retry" onsubmit="return confirm('Transcribe again? Items you added stay.')"><button class="ghost">Transcribe again</button></form>{% endif %}
+  {% if S.feature_export == '1' and r.status == 'done' %}<a class="button ghost" href="/r/{{ r.id }}/export.md">Export</a>{% endif %}
+  {% if not r.audio_deleted and r.status == 'done' %}
+  <form method="post" action="/r/{{ r.id }}/delete-audio" onsubmit="return confirm('Delete the audio and keep the text?')"><button class="ghost">Delete audio only</button></form>{% endif %}
+  <form method="post" action="/r/{{ r.id }}/delete" onsubmit="return confirm('Delete this recording for good?')"><button class="danger">Delete</button></form>
+</section>
 {% endblock %}
+{% block scripts %}<script src="/static/page.js?v=2"></script>{% endblock %}

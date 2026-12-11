@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}People · Phonon{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>People</h1></div>
+<section class="card">
+<ul class="people">
+{% for p in people %}
+  <li><a href="/search?person={{ p.name|urlencode }}">
+    <span class="avatar" style="--h: {{ (p.name|length * 47) % 360 }}">{{ p.name[:1] }}</span>
+    <span class="what"><span class="t">{{ p.name }}</span><small>{{ p.count }} talk{{ 's' if p.count != 1 }} · last {{ p.last }}</small></span></a></li>
+{% else %}
+  <li class="empty">No one yet.</li>
+{% endfor %}
+</ul>
+</section>
+{% endblock %}

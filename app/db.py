@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS recordings (
   transcript_json TEXT DEFAULT '[]',
   transcript_text TEXT DEFAULT '',
   summary TEXT DEFAULT '',
-  people TEXT DEFAULT ''              -- comma separated names in the talk
+  people TEXT DEFAULT '',             -- comma separated names in the talk
+  engines TEXT DEFAULT '',            -- which engines made the transcript and summary
+  audio_deleted INTEGER DEFAULT 0     -- 1 when the audio was removed to save space / for privacy
 );
 CREATE TABLE IF NOT EXISTS items (
   id INTEGER PRIMARY KEY,
@@ -33,8 +35,11 @@ CREATE TABLE IF NOT EXISTS items (
   kind TEXT NOT NULL,                 -- todo, shopping, promise, decision
   text TEXT NOT NULL,
   who TEXT DEFAULT '',
-  done INTEGER DEFAULT 0
+  done INTEGER DEFAULT 0,
+  manual INTEGER DEFAULT 0            -- 1 when you added it yourself
 );
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, summary TEXT NOT NULL, made_at TEXT NOT NULL);
 -- trigram tokenizer: substring search that works for Tamil and English alike
 CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(
   title, people, transcript, summary, tokenize='trigram'
@@ -59,6 +64,12 @@ def init():
     config.AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     with connect() as con:
         con.executescript(SCHEMA)
+        cols = {r[1] for r in con.execute("PRAGMA table_info(recordings)")}
+        for col, ddl in [("engines", "TEXT DEFAULT ''"), ("audio_deleted", "INTEGER DEFAULT 0")]:
+            if col not in cols:  # upgrade a database made by an older version
+                con.execute(f"ALTER TABLE recordings ADD COLUMN {col} {ddl}")
+        if "manual" not in {r[1] for r in con.execute("PRAGMA table_info(items)")}:
+            con.execute("ALTER TABLE items ADD COLUMN manual INTEGER DEFAULT 0")
 
 
 def reindex(con, rec_id: int):

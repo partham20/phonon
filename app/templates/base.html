@@ -2,21 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f2937">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phonon">
 <title>{% block title %}Phonon{% endblock %}</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/static/icon.svg">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/static/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/style.css?v=2">
 {% block head %}{% endblock %}
 </head>
 <body>
-<header>
-  <a class="brand" href="/">Phonon</a>
-  <nav><a href="/">Record</a><a href="/items">To-dos</a><a href="/search">Search</a>
-  <form method="post" action="/logout"><button class="link">Log out</button></form></nav>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/icons/logo.svg" alt="" width="28" height="28"><span>Phonon</span></a>
+  <nav class="topnav">
+    {% set tabs = [('/', 'Record', 'mic'), ('/day', 'Today', 'cal'), ('/items', 'To-dos', 'check'), ('/search', 'Search', 'search'), ('/settings', 'Settings', 'gear')] %}
+    {% for href, label, icon in tabs if href != '/day' or S.feature_day == '1' %}
+    <a href="{{ href }}" class="{{ 'on' if (path == href or (href != '/' and path.startswith(href))) }}">{{ label }}</a>
+    {% endfor %}
+    {% if S.feature_people == '1' %}<a href="/people" class="{{ 'on' if path.startswith('/people') }}">People</a>{% endif %}
+  </nav>
 </header>
 <main>{% block body %}{% endblock %}</main>
+<nav class="tabbar" aria-label="Main">
+  {% for href, label, icon in tabs if href != '/day' or S.feature_day == '1' %}
+  <a href="{{ href }}" class="{{ 'on' if (path == href or (href != '/' and path.startswith(href))) }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/static/icons/ui.svg#{{ icon }}"/></svg><span>{{ label }}</span></a>
+  {% endfor %}
+</nav>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,13 @@
+{# needs: recs #}
+<ul class="talks">
+{% for r in recs %}
+  <li><a href="/r/{{ r.id }}">
+    <span class="when"><b>{{ r.recorded_at[11:16] }}</b><small>{{ r.recorded_at[5:10] }}</small></span>
+    <span class="what"><span class="t">{{ r.title or 'Untitled' }}</span>
+      <small>{{ r.people or r.consent_people }}{% if r.duration_sec %} · {{ (r.duration_sec/60)|round(1) }} min{% endif %}</small></span>
+    {% if r.status != 'done' %}<span class="pill {{ r.status }}">{{ r.status }}</span>{% endif %}
+  </a></li>
+{% else %}
+  <li class="empty">Nothing yet. Your talks will show here.</li>
+{% endfor %}
+</ul>
