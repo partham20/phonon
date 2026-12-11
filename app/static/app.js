@@ -56,8 +56,15 @@
     ok.disabled = false; // disabled fields are not sent
     const type = rec.mimeType || 'audio/webm';
     const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+    const blob = new Blob(chunks, { type });
+    if (blob.size < 1024) {
+      // iPhone gives a web page no microphone during a phone or video call, or once the screen locks.
+      msg.textContent = 'No sound was recorded. End any call and keep the screen on while recording, then try again.';
+      rec = null; btn.textContent = '● Start recording'; btn.classList.remove('recording'); people.readOnly = false; refresh();
+      return;
+    }
     const fd = new FormData(form);
-    fd.set('audio', new Blob(chunks, { type }), `recording.${ext}`);
+    fd.set('audio', blob, `recording.${ext}`);
     fd.set('source', 'mic');
     try {
       const res = await fetch('/recordings', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
