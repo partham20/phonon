@@ -9,7 +9,7 @@ Record your day-to-day talks (only when everyone agrees), get a transcript, a sh
 - **Search** by words (Tamil or English), person and date.
 - **Day page:** every talk and item of a day, with a one-tap day summary.
 - **People:** everyone you talked to and how often; tap to see their talks.
-- **Transcript tools:** tap a time to play from there, find words, fix a wrong speaker name everywhere.
+- **Transcript tools:** tap a time to play from there, find words, fix a wrong speaker name everywhere (the summary and to-dos are redone with it).
 - **Your own items:** add to-dos by hand; they stay when the summary is redone.
 - **Export** a talk or a whole day as Markdown (for the vault).
 - **Privacy:** delete the audio but keep the text, by hand or after N days.

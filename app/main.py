@@ -234,6 +234,11 @@ def rename_speaker(rec_id: int, old: str = Form(...), new: str = Form(...)):
         con.execute("UPDATE recordings SET transcript_json=?, transcript_text=? WHERE id=?",
                     (ai.dumps(t), ai.transcript_to_text(t), rec_id))
         db.reindex(con, rec_id)
+        redo = r["status"] == "done" and settings.get("summary_engine") != "off"
+        if redo:  # so the summary and to-dos use the right name; transcription is not repeated
+            con.execute("UPDATE recordings SET status='queued', error='' WHERE id=?", (rec_id,))
+    if redo:
+        worker.enqueue(rec_id, "summary")
     return RedirectResponse(f"/r/{rec_id}#transcript", status_code=303)
 
 

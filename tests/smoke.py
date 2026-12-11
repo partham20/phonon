@@ -47,6 +47,10 @@ with TestClient(main.app) as c:
 
     # fix a speaker name everywhere
     c.post(f"/r/{rid}/speaker", data={"old": "Amma", "new": "Mom"})
+    for _ in range(50):  # the summary is redone with the new name
+        if c.get(f"/r/{rid}/status").json()["status"] == "done":
+            break
+        time.sleep(0.2)
     page = c.get(f"/r/{rid}").text
     assert "Mom" in page
     assert "Evening errands" in c.get("/search", params={"q": "Mom"}).text
