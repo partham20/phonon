@@ -223,8 +223,9 @@ async def upload(request: Request, audio: UploadFile, consent_people: str = Form
         data += chunk
         if len(data) > limit:
             raise HTTPException(413, f"File too big (limit {config.MAX_UPLOAD_MB} MB).")
-    if not data:
-        raise HTTPException(400, "Empty audio.")
+    if len(data) < 1024:  # a header with no sound, e.g. iPhone gave the page no mic during a call
+        raise HTTPException(400, "No sound was recorded. The microphone may be in use by a call, "
+                                 "or the screen locked while recording.")
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     name = f"{uuid.uuid4().hex}.bin"
     (config.AUDIO_DIR / name).write_bytes(crypto.encrypt_audio(bytes(data)))

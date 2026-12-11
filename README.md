@@ -41,32 +41,25 @@ You need Docker on that machine, a Gemini API key and an Anthropic API key.
    ```
    It listens only on this machine, on port 8090. If Photon already uses 8090, change the first `8090` in `docker-compose.yml`.
 
-## Put it online with the existing Cloudflare Tunnel
+## Put it online (Tailscale Funnel + Cloudflare Worker)
 
-Photon already comes in through a Cloudflare Tunnel. Add one more hostname to the same tunnel.
+This network blocks Cloudflare Tunnel connections, so Phonon comes in the same way as chat.quarks.stream: a Cloudflare Worker forwards to this machine's Tailscale Funnel, which shares port 443 with the other apps under the path `/phonon`.
 
-**If you made the tunnel in the Cloudflare dashboard:**
-Zero Trust → Networks → Tunnels → your tunnel → Public Hostname → Add a public hostname:
-- Subdomain: `phonon`, Domain: `quarks.stream`
-- Service: `HTTP` → `localhost:8090`
-
-Save. Open https://phonon.quarks.stream.
-
-**If the tunnel uses a `config.yml` file** (usually `~/.cloudflared/config.yml` or `/etc/cloudflared/config.yml`):
-add this above the last catch-all `- service: http_status:404` line:
-```yaml
-  - hostname: phonon.quarks.stream
-    service: http://localhost:8090
 ```
-then:
-```bash
-cloudflared tunnel route dns <tunnel-name> phonon.quarks.stream
-sudo systemctl restart cloudflared
+phonon.quarks.stream -> Worker quarks-phonon -> https://partha-hp-prodesk-600-g2-mt.tail118042.ts.net/phonon -> 127.0.0.1:8090
 ```
 
-If `cloudflared` itself runs in Docker, `localhost` means its own container: use `http://host.docker.internal:8090`, or put both containers on one Docker network and use `http://phonon:8090`.
+1. Add the Funnel path (needs `sudo tailscale set --operator=$USER` once):
+   ```bash
+   tailscale funnel --bg --set-path /phonon http://127.0.0.1:8090
+   tailscale funnel status    # "/" -> 8080 stays, "/phonon" -> 8090 is new
+   ```
+   Funnel strips `/phonon` before passing the request on, so the app still sees `/login`, `/static/...` and so on.
+2. Deploy the Worker in `deploy/cloudflare-worker.js` as `quarks-phonon` and add the custom domain `phonon.quarks.stream` to it (Workers & Pages -> quarks-phonon -> Settings -> Domains & Routes). The Worker adds `/phonon` to every path and removes it again from redirects.
 
-Optional extra lock: add a Cloudflare Access app for `phonon.quarks.stream` (Zero Trust → Access → Applications) so only your email can even see the login page.
+If the machine is renamed in Tailscale, its `*.ts.net` name changes and the Worker stops reaching it. Rename it back, or change `HOST` in the Worker and redeploy.
+
+Optional extra lock: add a Cloudflare Access app for `phonon.quarks.stream` (Zero Trust -> Access -> Applications) so only your email can even see the login page.
 
 ## Daily use
 
@@ -86,7 +79,7 @@ Back up two things: the `data/` folder and your `PHONON_SECRET`. Without the sec
 | `PHONON_SECRET` | Encrypts everything. Required, 32+ characters. |
 | `PHONON_PASSWORD` | Login password. |
 | `PHONON_OWNER_NAME` | Your name as speaker in transcripts. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Transcription. Default model `gemini-flash-latest`. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Transcription. Default model `gemini-3.8-flash` (the `-latest` aliases only exist on the v1beta API, which this app does not use). |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Summary. Default model `claude-opus-5-5`. |
 | `PHONON_MAX_UPLOAD_MB` | Biggest file you can upload (default 300). |
 
