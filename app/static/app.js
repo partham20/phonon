@@ -25,7 +25,7 @@
     const buf = new Uint8Array(an.frequencyBinCount), g = canvas.getContext('2d'), bars = 32;
     canvas.hidden = false;
     let raf = 0;
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#4f46e5';
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#2997ff';
     const draw = () => {
       an.getByteFrequencyData(buf);
       g.clearRect(0, 0, canvas.width, canvas.height);

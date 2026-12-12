@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#000000">
 <title>Phonon · Log in</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="/static/style.css?v=2">
+<link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body class="login">
 <form method="post" action="/login" class="logincard">
   <img src="/static/icons/logo.svg" alt="" width="72" height="72">
-  <h1>Phonon</h1>
+  <h1><span class="brandname"><b>Pho</b>no<i>n</i></span></h1>
   <p class="hint">Your talks, private and searchable.</p>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
   <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
