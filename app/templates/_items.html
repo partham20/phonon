@@ -1,13 +1,20 @@
+{# needs: grouped, back; optional: show_source, can_delete #}
 {% for kind, rows in grouped.items() %}
-<h3>{{ KINDS.get(kind, kind) }}</h3>
-<ul class="items">
-{% for it in rows %}
-  <li class="{{ 'done' if it.done }}">
-    <form method="post" action="/items/{{ it.id }}/toggle"><input type="hidden" name="back" value="{{ back }}">
-      <button class="tick" title="Mark done / not done">{{ '✓' if it.done else '○' }}</button></form>
-    <span>{{ it.text }}{% if it.who %} <small>· {{ it.who }}</small>{% endif %}
-    {% if show_source %}<small> · <a href="/r/{{ it.recording_id }}">{{ it.title or 'recording' }}</a></small>{% endif %}</span>
-  </li>
-{% endfor %}
-</ul>
+<div class="itemgroup">
+  <h3>{{ ICONS[kind] }} {{ KINDS[kind] }} <span class="count">{{ rows|length }}</span></h3>
+  <ul class="checklist">
+  {% for i in rows %}
+    <li class="{{ 'done' if i.done }}">
+      <form method="post" action="/items/{{ i.id }}/toggle" class="tick">
+        <input type="hidden" name="back" value="{{ back }}">
+        <button aria-label="{{ 'Mark not done' if i.done else 'Mark done' }}" class="box">{% if i.done %}✓{% endif %}</button>
+      </form>
+      <div class="itemtext">{{ i.text }}{% if i.who %} <span class="who">{{ i.who }}</span>{% endif %}
+        {% if show_source %}<a class="from" href="/r/{{ i.recording_id }}">{{ i.title or 'Untitled' }} · {{ i.recorded_at[5:10] if i.recorded_at }}</a>{% endif %}</div>
+      {% if can_delete %}<form method="post" action="/items/{{ i.id }}/delete" class="del">
+        <input type="hidden" name="back" value="{{ back }}"><button aria-label="Remove" title="Remove">×</button></form>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</div>
 {% endfor %}

@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:8090:8090"   # only this machine can reach it; the Cloudflare Tunnel brings it online
+      - "127.0.0.1:8090:8090"   # only this machine can reach it; Tailscale Funnel brings it online
     volumes:
       - ./data:/data            # encrypted database + encrypted audio
     tmpfs:

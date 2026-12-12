@@ -38,4 +38,62 @@ with TestClient(main.app) as c:
     assert "Milk" in c.get("/items").text
     home = c.get("/")
     assert home.status_code == 200 and "Milk" in home.text and "Evening errands" in home.text
+    assert "Amma" in home.text  # recent-people chip
+
+    # audio range request (tap a time in the transcript to jump there)
+    part = c.get(f"/r/{rid}/audio", headers={"Range": "bytes=0-99"})
+    assert part.status_code == 206 and part.content == audio[:100]
+    assert c.get(f"/r/{rid}/status").json()["status"] == "done"
+
+    # fix a speaker name everywhere
+    c.post(f"/r/{rid}/speaker", data={"old": "Amma", "new": "Mom"})
+    for _ in range(50):  # the summary is redone with the new name
+        if c.get(f"/r/{rid}/status").json()["status"] == "done":
+            break
+        time.sleep(0.2)
+    page = c.get(f"/r/{rid}").text
+    assert "Mom" in page
+    assert "Evening errands" in c.get("/search", params={"q": "Mom"}).text
+
+    # add your own item; it survives a redone summary
+    c.post(f"/r/{rid}/items", data={"kind": "todo", "text": "Call the plumber"})
+    c.post(f"/r/{rid}/retry", data={"mode": "summary"})
+    for _ in range(50):
+        if c.get(f"/r/{rid}/status").json()["status"] == "done":
+            break
+        time.sleep(0.2)
+    page = c.get(f"/r/{rid}").text
+    assert "Call the plumber" in page and page.count("Tomatoes") == 1, page
+
+    # day page, day summary, export, people
+    day = main.today()
+    assert "Evening errands" in c.get(f"/day/{day}").text
+    c.post(f"/day/{day}/summary")
+    assert day + ":" in c.get(f"/day/{day}").text
+    md = c.get(f"/day/{day}/export.md").text
+    assert "Evening errands" in md and "- [ ] Call the plumber" in md
+    assert "Evening errands" in c.get(f"/r/{rid}/export.md").text
+    assert "Amma" in c.get("/people").text or "Mom" in c.get("/people").text
+
+    # settings: features can be turned off; keys are never shown
+    st = c.get("/settings").text
+    assert "Summary and to-dos" in st and "x" * 40 not in st
+    c.post("/settings", data={"owner_name": "Partha", "summary_engine": "gemini", "audio_keep_days": "0"})
+    assert c.get("/people").status_code == 404
+    assert c.get(f"/day/{day}").status_code == 404
+    assert c.get(f"/r/{rid}/export.md").status_code == 404
+    c.post("/settings", data={"owner_name": "Partha", "summary_engine": "nonsense", "audio_keep_days": "3",
+                              "feature_day": "1", "feature_people": "1", "feature_export": "1"})
+    from app import settings
+    assert settings.get("summary_engine") == "claude" and settings.get("audio_keep_days") == "3"
+
+    # delete audio only: text stays
+    c.post(f"/r/{rid}/delete-audio")
+    assert c.get(f"/r/{rid}/audio").status_code == 410
+    assert "Call the plumber" in c.get(f"/r/{rid}").text
+
+    # icons and manifest are public
+    c.cookies.clear()
+    for u in ["/static/icons/icon-192.png", "/static/icons/apple-touch-icon.png", "/favicon.ico", "/manifest.webmanifest"]:
+        assert c.get(u, follow_redirects=False).status_code == 200, u
 print("smoke test OK")

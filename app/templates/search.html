@@ -1,24 +1,24 @@
 {% extends "base.html" %}
+{% block title %}Search · Phonon{% endblock %}
 {% block body %}
-<section class="card">
-  <form method="get" action="/search" class="search">
-    <input name="q" value="{{ q }}" placeholder="Words (Tamil or English)" autofocus>
-    <input name="person" value="{{ person }}" placeholder="Person">
-    <label>From <input type="date" name="date_from" value="{{ date_from }}"></label>
-    <label>To <input type="date" name="date_to" value="{{ date_to }}"></label>
-    <button>Search</button>
-  </form>
-</section>
+<form class="searchbar" method="get" action="/search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search words in any language" autofocus>
+  <details {{ 'open' if person or date_from or date_to }}><summary>Filters</summary>
+    <div class="filters">
+      <label class="lbl">Person<input name="person" value="{{ person }}"></label>
+      <label class="lbl">From<input type="date" name="date_from" value="{{ date_from }}"></label>
+      <label class="lbl">To<input type="date" name="date_to" value="{{ date_to }}"></label>
+    </div></details>
+  <button class="primary">Search</button>
+</form>
 {% if searched %}
-<section class="card">
-  <h2>{{ hits|length }} found</h2>
-  <ul class="recs">
-  {% for r, snip in hits %}
-    <li><a href="/r/{{ r.id }}"><b>{{ r.title or 'Untitled' }}</b></a>
-      <small>{{ r.recorded_at.replace('T',' ')[:16] }} · {{ r.consent_people }}</small>
-      <p class="snip">{{ snip }}</p></li>
-  {% endfor %}
-  </ul>
-</section>
+<p class="hint">{{ hits|length }} found</p>
+<ul class="hits">
+{% for r, snip in hits %}
+  <li class="card"><a href="/r/{{ r.id }}"><b>{{ r.title or 'Untitled' }}</b>
+    <small>{{ r.recorded_at.replace('T',' ')[:16] }} · {{ r.people or r.consent_people }}</small>
+    <p>{{ snip }}</p></a></li>
+{% endfor %}
+</ul>
 {% endif %}
 {% endblock %}

@@ -7,3 +7,4 @@ cryptography==51.0.1
 sqlcipher3-binary==0.6.0
 google-genai==3.8.0
 anthropic==2.18.0
+tzdata==2025.3

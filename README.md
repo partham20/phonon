@@ -5,17 +5,24 @@ Record your day-to-day talks (only when everyone agrees), get a transcript, a sh
 - **Record** in the browser (phone or laptop), or **import** a file (phone call recordings, voice notes).
 - **Consent first:** the record button stays off until you type who is in the talk and tick "everyone said yes". Phonon saves who agreed and when.
 - **Transcript** by Gemini: Tamil, English or mixed, with speaker names and times. Tamil stays in Tamil script.
-- **Summary, to-dos, shopping list, promises, decisions** by Claude.
+- **Summary, to-dos, shopping list, promises, decisions** by Claude (or Gemini, picked in Settings).
 - **Search** by words (Tamil or English), person and date.
+- **Day page:** every talk and item of a day, with a one-tap day summary.
+- **People:** everyone you talked to and how often; tap to see their talks.
+- **Transcript tools:** tap a time to play from there, find words, fix a wrong speaker name everywhere (the summary and to-dos are redone with it).
+- **Your own items:** add to-dos by hand; they stay when the summary is redone.
+- **Export** a talk or a whole day as Markdown (for the vault).
+- **Privacy:** delete the audio but keep the text, by hand or after N days.
 - **Private:** one password to log in. The database is encrypted (SQLCipher) and every audio file is encrypted (AES-256-GCM).
 - Works as a phone app: open the site in Chrome and tap "Add to Home screen".
 
 ## What it is made of
 
-One small Python program (FastAPI) with plain HTML pages. The only JavaScript is the record button (`app/static/app.js`). It runs in one Docker container.
+One small Python program (FastAPI) with plain HTML pages and a little JavaScript (`app/static/app.js` for recording, `page.js` for the transcript). It runs in one Docker container.
 
 ```
 app/main.py      web pages and login
+app/settings.py  settings page (engines, feature switches), kept in the encrypted database
 app/worker.py    background job: transcribe, then summarize
 app/ai.py        Gemini and Claude calls
 app/db.py        encrypted database and search
@@ -63,10 +70,11 @@ Optional extra lock: add a Cloudflare Access app for `phonon.quarks.stream` (Zer
 
 ## Daily use
 
-- **Record:** type who is there, tick the consent box, press **Start recording**, press **Stop and save**. Keep the page open while recording.
-- **Phone call recordings:** "Or import a file" → pick the file → set when the call happened → Upload.
-- Processing takes about a minute; the page refreshes by itself. If it fails, press **Try again**.
-- **To-dos** page: tap ○ to mark done.
+- **Record:** type who is there (or tap a recent name), switch on "everyone said yes", tap the red button, tap it again to save. Keep the page open and the screen on.
+- **Phone call recordings:** "Title, note or import a file" → pick the file → set when the call happened → Upload file.
+- Processing takes about a minute; the page updates by itself. If it fails, press **Try again**.
+- **To-dos:** tap the box to mark done, × to remove.
+- **Settings** (gear tab): summary engine (Claude, Gemini or off), feature switches, auto-delete audio. API keys stay in `.env` and are never shown there.
 
 ## Backups
 
@@ -94,4 +102,4 @@ PHONON_FAKE_AI=1 python -m tests.smoke
 
 - To transcribe, the audio is sent to Google (Gemini) and the transcript to Anthropic (Claude). Everything stored on your machine is encrypted.
 - On iPhone, recording stops if the screen locks. Phonon asks the phone to keep the screen on while recording.
-- Next (after MVP): daily summary sent to the vault.
+- Logo and icons are in `app/static/icons/` (`logo.svg` is the source; the PNGs are made from it).

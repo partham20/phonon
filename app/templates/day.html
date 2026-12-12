@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ day }} · Phonon{% endblock %}
+{% block body %}
+<div class="pagehead daynav">
+  <a href="/day/{{ prev }}" class="iconbtn" aria-label="Day before">‹</a>
+  <h1>{{ 'Today' if day == today else d.strftime('%a, %d %b %Y') }}</h1>
+  {% if day < today %}<a href="/day/{{ next }}" class="iconbtn" aria-label="Next day">›</a>{% else %}<span class="iconbtn off"></span>{% endif %}
+</div>
+<section class="card">
+  <div class="cardhead"><h2>Day summary</h2></div>
+  {% if day_summary %}<div id="day-sum" class="prose">{{ day_summary }}</div>{% else %}<p class="hint">No day summary yet.</p>{% endif %}
+  <div class="row">
+    {% if recs and S.summary_engine != 'off' %}<form method="post" action="/day/{{ day }}/summary"><button>{{ 'Make again' if day_summary else 'Make day summary' }}</button></form>{% endif %}
+    {% if recs and S.feature_export == '1' %}<a class="button ghost" href="/day/{{ day }}/export.md">Export</a>{% endif %}
+  </div>
+</section>
+{% if grouped %}<section class="card"><h2>Items</h2>
+  {% with back='/day/' ~ day %}{% include "_items.html" %}{% endwith %}</section>{% endif %}
+<section class="card"><h2>Talks</h2>{% include "_talks.html" %}</section>
+{% endblock %}
+{% block scripts %}<script src="/static/page.js?v=2"></script>{% endblock %}

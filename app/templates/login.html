@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phonon · Log in</title><link rel="stylesheet" href="/static/style.css"><link rel="manifest" href="/manifest.webmanifest"></head>
-<body><main class="narrow">
-<h1>Phonon</h1>
-<form method="post" action="/login" class="card">
-  <label>Password <input type="password" name="password" autofocus required autocomplete="current-password"></label>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<title>Phonon · Log in</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body class="login">
+<form method="post" action="/login" class="logincard">
+  <img src="/static/icons/logo.svg" alt="" width="72" height="72">
+  <h1>Phonon</h1>
+  <p class="hint">Your talks, private and searchable.</p>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
-  <button>Log in</button>
+  <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
+  <button class="primary">Log in</button>
 </form>
-</main></body></html>
+</body>
+</html>
