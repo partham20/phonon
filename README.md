@@ -102,4 +102,4 @@ PHONON_FAKE_AI=1 python -m tests.smoke
 
 - To transcribe, the audio is sent to Google (Gemini) and the transcript to Anthropic (Claude). Everything stored on your machine is encrypted.
 - On iPhone, recording stops if the screen locks. Phonon asks the phone to keep the screen on while recording.
-- Logo and icons are in `app/static/icons/` (`logo.svg` is the source; the PNGs are made from it).
+- Colours match parthasarathym.com: black, blue `#2997ff`, amber `#ff9f0a` (top of `app/static/style.css`). Logo and icons are in `app/static/icons/` (`logo.svg` is the source; the PNGs are made from it).
